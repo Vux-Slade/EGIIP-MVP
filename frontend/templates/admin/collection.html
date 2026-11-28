@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Collection – EGIIP Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="/static/css/egiip.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="egiip-shell">
+    <aside class="egiip-sidebar">
+      <div class="egiip-logo"><div class="egiip-logo-mark">EG</div><div class="egiip-logo-text">EGIIP</div></div>
+      <a class="nav-link" href="/admin">Dashboard</a>
+      <a class="nav-link" href="/admin/sources">Sources</a>
+      <a class="nav-link active" href="/admin/collection">Collection</a>
+      <a class="nav-link" href="/admin/audit">Audit</a>
+    </aside>
+    <div class="egiip-main">
+      <main class="egiip-content">
+        <h1 class="h4 mb-3">Collection monitoring</h1>
+        <div class="row g-3 mb-3">
+          <div class="col-md-6"><div class="card"><canvas id="chart" height="180"></canvas></div></div>
+          <div class="col-md-6"><div class="card"><div id="summary" class="small text-muted">Loading…</div></div></div>
+        </div>
+        <div class="card">
+          <table class="table-egiip">
+            <thead><tr><th>ID</th><th>Source</th><th>Status</th><th>New</th><th>Discovered</th><th>Finished</th><th>Error</th></tr></thead>
+            <tbody id="body"></tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="/static/js/api.js"></script>
+  <script>
+    if (!getToken()) location.href = "/login";
+    api("/collection-runs?limit=40").then(data => {
+      const items = data.items || [];
+      document.getElementById("body").innerHTML = items.map(r => `
+        <tr>
+          <td>${r.id}</td>
+          <td>${escapeHtml(r.source_name||"—")}</td>
+          <td>${escapeHtml(r.status||"")}</td>
+          <td>${r.articles_new??0}</td>
+          <td>${r.articles_discovered??0}</td>
+          <td>${formatDate(r.finished_at)}</td>
+          <td class="small text-danger">${escapeHtml((r.error_message||"").slice(0,60))}</td>
+        </tr>`).join("") || "<tr><td colspan=7>No runs yet</td></tr>";
+      const byStatus = {};
+      items.forEach(r => { byStatus[r.status||"unknown"] = (byStatus[r.status||"unknown"]||0)+1; });
+      document.getElementById("summary").textContent = `Recent runs: ${items.length}. Status mix: ${JSON.stringify(byStatus)}`;
+      if (window.Chart) {
+        new Chart(document.getElementById("chart"), {
+          type: "bar",
+          data: {
+            labels: items.slice(0,15).map(r => "#"+r.id).reverse(),
+            datasets: [{
+              label: "New articles",
+              data: items.slice(0,15).map(r => r.articles_new||0).reverse(),
+              backgroundColor: "#3b82f6",
+            }]
+          },
+          options: { plugins: { legend: { labels: { color: "#94a3b8" } } }, scales: { x: { ticks: { color: "#64748b" } }, y: { ticks: { color: "#64748b" } } } }
+        });
+      }
+    }).catch(e => { if (e.status===401) location.href="/login"; });
+  </script>
+</body>
+</html>

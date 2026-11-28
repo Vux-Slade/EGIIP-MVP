@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="A global intelligence briefing on Eswatini, tracking international coverage from Russia, SADC, Washington, London, and national media." />
+  <title>EGIIP — Eswatini, in Global Context</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="/static/css/egiip.css" rel="stylesheet" />
+</head>
+<body class="briefing-page">
+  <nav class="public-nav">
+    <a href="/" class="brand">
+      <div class="egiip-logo-mark">EG</div>
+      <div class="brand-copy">EGIIP<small>Eswatini · Global perspective</small></div>
+    </a>
+    <div class="nav-links">
+      <a href="/" class="active">Briefing</a>
+      <a href="/search">Explore</a>
+      <a href="/categories">Sections</a>
+      <a href="/entities">Entities</a>
+      <a href="/about">About</a>
+    </div>
+  </nav>
+
+  <main class="briefing-wrap">
+    <div class="briefing-masthead">
+      <span>🌍 Global Intelligence Monitor · Sourcing Worldwide</span>
+      <span class="masthead-status">Moscow · Pretoria · Washington · London · Mbabane · Taipei</span>
+    </div>
+
+    <section class="briefing-intro">
+      <span class="section-eyebrow">The Eswatini Briefing</span>
+      <h1>Eswatini, in global context.</h1>
+      <p>Bridging the intelligence gap between local publishers and worldwide coverage. Discover what Russia, SADC, Washington, and international monitors are reporting about Eswatini.</p>
+      <form class="briefing-search" action="/search" method="get">
+        <input type="search" name="q" placeholder="Search global intelligence, Russia, SADC, Observer, Times, economy, sports..." aria-label="Search stories" />
+        <button type="submit" class="btn btn-egiip">Explore Signals</button>
+      </form>
+    </section>
+
+    <!-- In Focus (Lead Story) -->
+    <section class="briefing-section" aria-labelledby="featured-heading">
+      <div class="section-heading">
+        <div><span class="section-eyebrow">The Lead Signal</span><h2 id="featured-heading">In Focus</h2></div>
+        <span id="briefing-date" class="article-info"></span>
+      </div>
+      <div id="featured-story">
+        <div class="loading-state"><div class="spinner"></div>Loading lead intelligence brief…</div>
+      </div>
+    </section>
+
+    <!-- Trending Strip -->
+    <section class="briefing-section" aria-labelledby="trending-heading">
+      <div class="section-heading">
+        <div><span class="section-eyebrow">Signal Frequency</span><h2 id="trending-heading">Key Topics Across Coverage</h2></div>
+      </div>
+      <div id="trending-strip" class="trending-strip">
+        <span class="article-info">Mapping topic signals in today's coverage…</span>
+      </div>
+    </section>
+
+    <!-- Latest Reporting -->
+    <section class="briefing-section" aria-labelledby="latest-heading">
+      <div class="section-heading">
+        <div><span class="section-eyebrow">National &amp; Regional Wire</span><h2 id="latest-heading">The Latest Reporting</h2></div>
+        <a href="/search">Explore Full Repository →</a>
+      </div>
+      <div id="latest-grid" class="story-grid">
+        <div class="loading-state"><div class="spinner"></div>Loading stories…</div>
+      </div>
+    </section>
+
+    <!-- Global Perspectives: What the World is Saying -->
+    <section class="briefing-section" aria-labelledby="global-heading">
+      <div class="section-heading">
+        <div>
+          <span class="section-eyebrow">Worldwide Monitoring</span>
+          <h2 id="global-heading">Global Perspectives: What the World is Saying About Eswatini</h2>
+        </div>
+        <a href="/search?category=International+Relations">All International Signals →</a>
+      </div>
+      <div id="global-grid" class="story-grid">
+        <div class="loading-state"><div class="spinner"></div>Scanning international reporting…</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="briefing-footer">
+    EGIIP combines automated global web scraping, RSS collection, and editorial oversight. Briefs are context summaries linking back to original publishers worldwide. <a href="/about">How this works</a>
+  </footer>
+
+  <script src="/static/js/api.js"></script>
+  <script>
+    async function loadBriefing() {
+      const featured = document.getElementById("featured-story");
+      const globalGrid = document.getElementById("global-grid");
+      const latestGrid = document.getElementById("latest-grid");
+      document.getElementById("briefing-date").textContent =
+        new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+
+      const emptyState = (msg) => `<div class="empty-state"><p>${msg}</p><a href="/search">Search the full repository →</a></div>`;
+
+      try {
+        let [latest, internationalRaw, nationalRaw, trends] = await Promise.all([
+          api("/articles/latest?limit=20").catch(() => []),
+          api("/articles/international?limit=8").catch(() => []),
+          api("/articles/national?limit=15").catch(() => []),
+          api("/articles/trending").catch(() => ({ stories: [], categories: [], keywords: [] })),
+        ]);
+
+        // international endpoint returns a plain array
+        const international = Array.isArray(internationalRaw) ? internationalRaw : (internationalRaw.items || []);
+        const nationalTop = Array.isArray(nationalRaw) ? nationalRaw : [];
+        
+        // Merge national + latest so domestic reporting is ALWAYS strongly represented
+        const storyMap = new Map();
+        for (const s of [...nationalTop, ...(Array.isArray(latest) ? latest : [])]) {
+          if (s && s.url && !storyMap.has(s.url)) storyMap.set(s.url, s);
+        }
+        let allStories = Array.from(storyMap.values());
+
+        // Sort all stories by freshest publication/discovery date so the lead is always dynamic
+        allStories.sort((a, b) => {
+          const da = a.published_at || a.discovered_at || "";
+          const db2 = b.published_at || b.discovered_at || "";
+          return da < db2 ? 1 : -1;
+        });
+
+        // If database is fresh/empty, pull live RSS discovery
+        if (!allStories.length) {
+          try {
+            const live = await api("/articles/discover?q=Eswatini+news");
+            allStories = live.items || [];
+          } catch (_) {}
+        }
+
+        if (!allStories.length) {
+          featured.innerHTML = emptyState("Live stories loading — check back shortly or search below.");
+          globalGrid.innerHTML = emptyState("Scanning international wires…");
+          latestGrid.innerHTML = emptyState("No stories yet — trigger a collection from the admin panel.");
+          return;
+        }
+
+        // 1. Featured Lead Story ("In Focus") — always the freshest LOCAL Eswatini story
+        const LOCAL_DOMAINS = /times\.co\.sz|eswatiniobserver\.com|observer\.org\.sz|eswatinipositivenews|independentnews\.co\.sz|insidebiz\.co\.sz|swazilandnews|tertiaryhub\.co\.sz|jtmmedianetwork\.com|thenation\.co\.sz|eswaculturemagazine/i;
+        const LOCAL_PUBS = ["times of eswatini","eswatini observer","eswatini positive news","independent news","swaziland news","inside business","tertiary hub","culture magazine","jtm media","the nation"];
+        const isLocalStory = s => {
+          const pub = (s.source_name || s.publisher_name || "").toLowerCase();
+          return LOCAL_DOMAINS.test(s.url || "") || LOCAL_PUBS.some(p => pub.includes(p));
+        };
+        const lead = allStories.find(s => s.is_featured && isLocalStory(s))
+          || allStories.find(isLocalStory)
+          || nationalTop[0]
+          || allStories[0];
+        featured.innerHTML = storyCard(lead, true);
+
+        // 2. Global Perspectives Section: Exclusively foreign/international media outside Eswatini
+        // Show up to 6 international stories; sort by discovered_at so freshest first
+        const globalStories = (international && international.length ? international : [])
+          .filter(s => s.url !== lead.url)
+          .sort((a, b) => {
+            const da = a.discovered_at || a.published_at || "";
+            const db2 = b.discovered_at || b.published_at || "";
+            return da < db2 ? 1 : -1;
+          })
+          .slice(0, 6);
+
+        globalGrid.innerHTML = globalStories.length
+          ? globalStories.map(s => storyCard(s)).join("")
+          : emptyState("Scanning international wires for foreign reporting on Eswatini…");
+
+        // 3. Latest Reporting Feed — LOCAL stories first, then others, all sorted by discovered_at
+        const remaining = allStories
+          .filter(s => s.url !== lead.url && !globalStories.some(g => g.url === s.url))
+          .sort((a, b) => {
+            const aLocal = isLocalStory(a) ? 1 : 0;
+            const bLocal = isLocalStory(b) ? 1 : 0;
+            if (aLocal !== bLocal) return bLocal - aLocal; // local first
+            const da = a.discovered_at || a.published_at || "";
+            const db2 = b.discovered_at || b.published_at || "";
+            return da < db2 ? 1 : -1;
+          })
+          .slice(0, 9);
+        latestGrid.innerHTML = remaining.length
+          ? remaining.map(s => storyCard(s)).join("")
+          : emptyState("National wire loading…");
+
+        // Trending Topics — from real API data
+        const topCats = (trends.categories || []).slice(0, 6).map(item => ({ name: item.name, count: item.count, kind: "category" }));
+        const topKws = (trends.keywords || []).slice(0, 5).map(item => ({ name: item.name, count: item.count, kind: "topic" }));
+        const terms = [...topCats, ...topKws].slice(0, 10);
+
+        document.getElementById("trending-strip").innerHTML = terms.length
+          ? terms.map(item =>
+              `<a class="trend-chip" href="/search?${item.kind === "category" ? "category" : "q"}=${encodeURIComponent(item.name)}">${escapeHtml(item.name)} <span>${item.count}</span></a>`
+            ).join("")
+          : `<a class="trend-chip" href="/search?category=International+Relations">🌍 Global Signals</a>
+             <a class="trend-chip" href="/search?category=Sports">Sports</a>
+             <a class="trend-chip" href="/search?category=Economy+and+Business">Economy</a>
+             <a class="trend-chip" href="/search?category=Politics+and+Governance">Politics</a>`;
+
+      } catch (error) {
+        console.error("Could not load briefing", error);
+        featured.innerHTML = emptyState("Could not reach EGIIP server. Is Docker running?");
+        globalGrid.innerHTML = "";
+        latestGrid.innerHTML = "";
+      }
+    }
+
+    loadBriefing();
+  </script>
+</body>
+</html>

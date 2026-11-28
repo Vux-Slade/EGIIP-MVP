@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Global Intelligence Explorer — EGIIP</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="/static/css/egiip.css" rel="stylesheet" />
+</head>
+<body class="briefing-page">
+  <nav class="public-nav">
+    <a href="/" class="brand">
+      <div class="egiip-logo-mark">EG</div>
+      <div class="brand-copy">EGIIP<small>Eswatini · Global perspective</small></div>
+    </a>
+    <div class="nav-links">
+      <a href="/">Briefing</a>
+      <a href="/search" class="active">Explore</a>
+      <a href="/categories">Sections</a>
+      <a href="/entities">Entities</a>
+      <a href="/about">About</a>
+    </div>
+  </nav>
+
+  <main class="briefing-wrap">
+    <div class="briefing-masthead">
+      <div class="masthead-left">
+        <a href="/" class="btn-back" title="Return to Lead Briefing">← Back to Briefing</a>
+        <span class="masthead-sep">/</span>
+        <span class="masthead-current">Global Signal Explorer</span>
+      </div>
+      <span class="masthead-status">Monitoring 40+ countries · Russia · SADC · Washington · London · Mbabane</span>
+    </div>
+
+    <!-- Search Hero -->
+    <section class="explorer-hero">
+      <span class="section-eyebrow">Worldwide Coverage</span>
+      <h1>What is the world saying about Eswatini?</h1>
+      <p>Unfiltered global intelligence — local publishers (Times, Observer, Swaziland News) combined with worldwide coverage (Russia, South Africa, US, Taiwan, UN &amp; international wire services). Updated every 15 minutes.</p>
+
+      <!-- Scope Filter Buttons -->
+      <div class="scope-tabs">
+        <button type="button" class="scope-tab active" data-scope="all">All Sources</button>
+        <button type="button" class="scope-tab" data-scope="global">Global &amp; International</button>
+        <button type="button" class="scope-tab" data-scope="eswatini">Eswatini National Media</button>
+      </div>
+
+      <!-- Search Bar -->
+      <form id="search-form" class="modern-search-bar">
+        <div class="search-input-wrap">
+          <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="search" class="search-input" id="q" name="q" placeholder="Search by topic, publisher, person, or location — e.g. marathon, SADC, Sibusiso, Mbabane..." />
+          <button type="button" id="clear-search" class="btn-clear" title="Clear search" style="display:none;">&times;</button>
+        </div>
+        <button type="submit" class="btn btn-egiip search-submit-btn">Search</button>
+      </form>
+
+      <!-- Category Pills -->
+      <div class="category-pills-wrap">
+        <div class="category-pills" id="category-pills">
+          <button type="button" class="pill-btn active" data-category="">All Sections</button>
+          <button type="button" class="pill-btn" data-category="Politics and Governance">Politics &amp; Governance</button>
+          <button type="button" class="pill-btn" data-category="Economy and Business">Economy &amp; Business</button>
+          <button type="button" class="pill-btn" data-category="International Relations">Global &amp; International</button>
+          <button type="button" class="pill-btn" data-category="Sports">Sports</button>
+          <button type="button" class="pill-btn" data-category="Education">Education</button>
+          <button type="button" class="pill-btn" data-category="Health">Health</button>
+          <button type="button" class="pill-btn" data-category="Technology">Technology</button>
+          <button type="button" class="pill-btn" data-category="Culture">Culture &amp; Arts</button>
+          <button type="button" class="pill-btn" data-category="Youth and Opportunities">Youth &amp; Jobs</button>
+        </div>
+      </div>
+
+      <!-- Refine Drawer -->
+      <div class="refine-toggle-wrap">
+        <button type="button" id="toggle-refine" class="btn-refine">More filters ▾</button>
+        <button type="button" id="btn-reset-filters" class="btn-reset-clean">Reset</button>
+      </div>
+
+      <div class="refine-drawer" id="refine-drawer" style="display:none;">
+        <div class="row g-2 align-items-start">
+          <div class="col-md-5">
+            <label class="form-label" for="kind">Content type</label>
+            <select class="form-select form-select-sm" id="kind">
+              <option value="news">News and global intelligence</option>
+              <option value="youth">Youth opportunities</option>
+              <option value="jobs">Jobs and careers</option>
+              <option value="scholarships">Scholarships and bursaries</option>
+              <option value="grants">Grants and funding</option>
+              <option value="training">Training and internships</option>
+              <option value="tenders">Tenders</option>
+              <option value="events">Events</option>
+            </select>
+          </div>
+          <div class="col-md-7">
+            <label class="form-label" for="relevance">Eswatini coverage depth</label>
+            <select class="form-select form-select-sm" id="relevance">
+              <option value="">Show all coverage</option>
+              <option value="direct">About Eswatini (main story is Eswatini)</option>
+              <option value="indirect">Eswatini in regional context (SADC, Africa)</option>
+              <option value="incidental">Eswatini mentioned globally (world wire)</option>
+            </select>
+            <small class="text-muted mt-1 d-block" style="font-size:.72rem;color:#6b7478;">
+              "About" = Times, Observer, national stories. "Regional" = SADC, Africa desk. "World wire" = what Russia, UK, US say about Eswatini.
+            </small>
+          </div>
+          <input type="hidden" id="category" value="" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Results -->
+    <section class="briefing-section">
+      <div class="section-heading">
+        <h2 id="results-meta">Scanning global signal feeds…</h2>
+        <span id="active-filter-badge" class="article-info"></span>
+      </div>
+      <div id="results" class="story-grid">
+        <div class="loading-state"><div class="spinner"></div>Searching verified signals worldwide…</div>
+      </div>
+      <div id="pager" class="d-flex gap-2 justify-content-center mt-4"></div>
+    </section>
+  </main>
+
+  <footer class="briefing-footer">
+    EGIIP tracks public reporting and international intelligence concerning Eswatini across the globe. Updated every 15 minutes. Briefs link back to original publishers. <a href="/about">How EGIIP works</a>
+  </footer>
+
+  <script src="/static/js/api.js"></script>
+  <script>
+    const ESWATINI_KNOWN_PUBLISHERS = new Set([
+      "Times of Eswatini", "Eswatini Observer", "Independent News Eswatini",
+      "Eswatini Financial Times", "Inside Business", "Inside Business Eswatini",
+      "Swaziland News", "Eswatini Positive News", "JTM Media", "JTM Media Network",
+      "The Nation", "The Nation Magazine Eswatini", "Tertiary Hub News", "Culture Magazine Eswatini"
+    ]);
+
+    const params = new URLSearchParams(location.search);
+    const initialCategory = params.get("category") || "";
+    const initialQuery = params.get("q") || "";
+    document.getElementById("q").value = initialQuery;
+    document.getElementById("category").value = initialCategory;
+    if (params.get("kind")) document.getElementById("kind").value = params.get("kind");
+    if (params.get("relevance")) document.getElementById("relevance").value = params.get("relevance");
+
+    let currentScope = "all";
+    let page = 1;
+
+    // Scope Tabs
+    document.querySelectorAll(".scope-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".scope-tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        currentScope = tab.getAttribute("data-scope");
+        runSearch(1);
+      });
+    });
+
+    // Category Pills
+    function syncPills() {
+      const activeCat = document.getElementById("category").value;
+      document.querySelectorAll("#category-pills .pill-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-category") === activeCat);
+      });
+    }
+
+    function selectCategory(cat) {
+      document.getElementById("category").value = cat;
+      syncPills();
+      runSearch(1);
+    }
+
+    document.querySelectorAll("#category-pills .pill-btn").forEach(btn => {
+      btn.addEventListener("click", () => selectCategory(btn.getAttribute("data-category")));
+    });
+    syncPills();
+
+    // Refine Drawer
+    const refineBtn = document.getElementById("toggle-refine");
+    const refineDrawer = document.getElementById("refine-drawer");
+    refineBtn.addEventListener("click", () => {
+      const isOpen = refineDrawer.style.display !== "none";
+      refineDrawer.style.display = isOpen ? "none" : "block";
+      refineBtn.textContent = isOpen ? "More filters ▾" : "Hide filters ▴";
+    });
+
+    // Reset
+    document.getElementById("btn-reset-filters").addEventListener("click", () => {
+      document.getElementById("q").value = "";
+      document.getElementById("category").value = "";
+      document.getElementById("relevance").value = "";
+      document.getElementById("kind").value = "news";
+      currentScope = "all";
+      document.querySelectorAll(".scope-tab").forEach((t, i) => t.classList.toggle("active", i === 0));
+      syncPills();
+      runSearch(1);
+    });
+
+    // Clear search
+    const qInput = document.getElementById("q");
+    const clearBtn = document.getElementById("clear-search");
+    qInput.addEventListener("input", () => {
+      clearBtn.style.display = qInput.value.length ? "block" : "none";
+    });
+    clearBtn.addEventListener("click", () => {
+      qInput.value = "";
+      clearBtn.style.display = "none";
+      runSearch(1);
+    });
+
+    function formatPublisherBadge(name) {
+      name = name || "Original publisher";
+      return `<span class="publisher-tag">${escapeHtml(name)}</span>`;
+    }
+
+    function resultCard(item) {
+      const articleLink = (item.id && typeof item.id === "number") ? `/article/${item.id}` : item.url;
+      const targetAttr = (item.id && typeof item.id === "number") ? "" : ' target="_blank" rel="noopener noreferrer"';
+      const kicker = (item.categories || [])[0] || item.discovered_via || "";
+
+      return `<article class="story-card">
+        <a class="story-image-link" href="${escapeHtml(articleLink)}"${targetAttr} aria-label="${escapeHtml(item.title)}">
+          ${storyImage(item)}
+        </a>
+        <div class="story-copy">
+          ${kicker ? `<div class="story-kicker"><span>${escapeHtml(kicker)}</span></div>` : ""}
+          <h2 class="story-headline"><a href="${escapeHtml(articleLink)}"${targetAttr}>${escapeHtml(item.title)}</a></h2>
+          <p class="story-brief">${escapeHtml(item.summary || item.description || "Open to read the full story at the original publisher.")}</p>
+          <div class="story-meta">
+            ${formatPublisherBadge(item.source_name || item.publisher_name)}
+            <span>${formatDate(item.published_at || item.discovered_at)}</span>
+          </div>
+          <a class="original-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">Read at original source ↗</a>
+        </div>
+      </article>`;
+    }
+
+    async function runSearch(nextPage = 1) {
+      page = nextPage;
+      const q = document.getElementById("q").value.trim();
+      const kind = document.getElementById("kind").value;
+      const category = document.getElementById("category").value;
+      const relevance = document.getElementById("relevance").value;
+      const root = document.getElementById("results");
+      const resultsMeta = document.getElementById("results-meta");
+
+      root.innerHTML = `<div class="loading-state"><div class="spinner"></div>Scanning intelligence feeds worldwide…</div>`;
+
+      try {
+        // 1. Query approved DB articles
+        const dbQuery = new URLSearchParams({ page, page_size: 20 });
+        if (q) dbQuery.set("q", q);
+        if (category) dbQuery.set("category", category);
+        if (relevance) dbQuery.set("relevance_level", relevance);
+        if (currentScope === "global") {
+          dbQuery.set("scope", "international");
+        } else if (currentScope === "eswatini") {
+          dbQuery.set("scope", "national");
+        }
+
+        let data = { items: [], total: 0 };
+        try { data = await api(`/articles?${dbQuery}`); } catch (_) {}
+
+        // 2. Live discovery — always fetch to supplement DB results
+        let liveItems = [];
+        const liveQuery = new URLSearchParams();
+        let liveQ = q;
+        if (!liveQ) {
+          if (currentScope === "global") {
+            liveQ = "Eswatini international foreign diplomacy";
+          } else if (relevance === "incidental") {
+            liveQ = "Eswatini";
+          } else if (category) {
+            liveQ = category.split(" ")[0];
+          } else {
+            liveQ = "Eswatini news";
+          }
+        }
+        liveQuery.set("q", liveQ);
+        if (category) liveQuery.set("category", category);
+        try {
+          const liveRes = await api(`/articles/discover?${liveQuery}`);
+          liveItems = liveRes.items || [];
+        } catch (_) {}
+
+        // 3. Merge & deduplicate
+        const seenUrls = new Set();
+        let allResults = [];
+        for (const item of [...data.items, ...liveItems]) {
+          if (item.url && !seenUrls.has(item.url)) {
+            allResults.push(item);
+            seenUrls.add(item.url);
+          }
+        }
+
+        // 4. Text filter when query given
+        if (q) {
+          const qWords = q.toLowerCase().split(/\s+/).filter(Boolean);
+          const filtered = allResults.filter(item => {
+            const text = `${item.title} ${item.description || ""} ${item.source_name || ""} ${(item.keywords || []).join(" ")}`.toLowerCase();
+            return qWords.some(w => text.includes(w));
+          });
+          if (filtered.length > 0) allResults = filtered;
+        }
+
+        const count = allResults.length;
+        resultsMeta.textContent = count > 0
+          ? `${count} ${count === 1 ? "story" : "stories"} · ${category || "All worldwide signals"}`
+          : (q || category ? "No matches — try a broader term" : "Scanning wires…");
+
+        root.innerHTML = count
+          ? allResults.map(item => resultCard(item)).join("")
+          : `<div class="empty-state">
+              <h3>No stories matched</h3>
+              <p>EGIIP continuously monitors Eswatini coverage from local and global wires. Try a broader search term or check back shortly.</p>
+              <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem;">
+                <button type="button" class="btn btn-egiip btn-sm" onclick="selectCategory('')">All Stories</button>
+                <button type="button" class="btn btn-egiip btn-sm" onclick="selectCategory('International Relations')">Global Signals</button>
+                <button type="button" class="btn btn-egiip btn-sm" onclick="selectCategory('Sports')">Sports</button>
+              </div>
+            </div>`;
+
+      } catch (error) {
+        console.error("Search failed", error);
+        root.innerHTML = `<div class="empty-state"><h3>Connection error</h3><p>Could not reach the EGIIP server. Ensure Docker is running and try again.</p><a href="/" class="btn btn-egiip btn-sm">Return to Briefing</a></div>`;
+        resultsMeta.textContent = "Server unavailable";
+      }
+    }
+
+    document.getElementById("search-form").addEventListener("submit", e => {
+      e.preventDefault();
+      runSearch(1);
+    });
+
+    runSearch(1);
+  </script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sections — EGIIP</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="/static/css/egiip.css" rel="stylesheet" />
+</head>
+<body class="briefing-page">
+  <nav class="public-nav">
+    <a href="/" class="brand"><div class="egiip-logo-mark">EG</div><div class="brand-copy">EGIIP<small>Eswatini · Global perspective</small></div></a>
+    <div class="nav-links"><a href="/">Briefing</a><a href="/search">Explore</a><a href="/categories">Sections</a><a href="/entities">Entities</a><a href="/about">About</a></div>
+  </nav>
+  <main class="briefing-wrap">
+    <div class="briefing-masthead"><span>Browse by subject</span><span class="masthead-status">Published reporting · Sources worldwide</span></div>
+    <section class="briefing-intro">
+      <span class="section-eyebrow">Editorial sections</span>
+      <h1>Follow the threads.</h1>
+      <p>Explore published coverage by the themes shaping Eswatini’s place in the world.</p>
+    </section>
+    <section class="briefing-section">
+      <div id="category-grid" class="category-grid"><div class="loading-state"><div class="spinner"></div>Mapping the coverage…</div></div>
+    </section>
+    <section class="briefing-section">
+      <div class="section-heading"><h2>Explore all published stories</h2></div>
+      <a class="original-link" href="/search">Open story search →</a>
+    </section>
+  </main>
+  <footer class="briefing-footer">Briefs link back to original publishers. <a href="/about">How EGIIP works</a></footer>
+  <script src="/static/js/api.js"></script>
+  <script>
+    const categories = [
+      ["Politics and Governance", "Institutions, public policy and national affairs."],
+      ["Economy and Business", "Markets, trade, investment and business."],
+      ["International Relations", "Global perspectives, diplomacy & world coverage (Russia, SADC, Washington, UN)."],
+      ["Maritime", "Shipping, ports, vessel activity and maritime notices."],
+      ["Security", "Regional security and public safety developments."],
+      ["Education", "Schools, universities, skills and research."],
+      ["Health", "Public health, care systems and medical research."],
+      ["Technology", "Digital policy, innovation and technology."],
+      ["Environment", "Climate, conservation and natural resources."],
+      ["Sports", "Athletes, teams and sporting events."],
+      ["Culture", "Arts, heritage and cultural life."],
+      ["Youth and Opportunities", "Youth programmes, jobs, scholarships and training."],
+      ["Breaking & Shocking News", "Major investigations, crisis developments and high-impact breaking news."],
+      ["Other", "Relevant reporting across emerging themes."],
+    ];
+    async function loadCategories() {
+      const root = document.getElementById("category-grid");
+      try {
+        const trends = await api("/articles/trending");
+        const counts = Object.fromEntries((trends.category_counts || trends.categories || []).map(item => [item.name, item.count]));
+        root.innerHTML = categories.map(([name, description], index) => {
+          const cnt = counts[name];
+          const badge = (cnt !== undefined && cnt > 0) ? `${cnt}<small>published</small>` : `<small>Explore live</small>`;
+          return `
+          <a class="category-card" href="/search?category=${encodeURIComponent(name)}">
+            <span class="category-index">${String(index + 1).padStart(2, "0")}</span>
+            <span class="category-copy"><strong>${escapeHtml(name)}</strong><small>${escapeHtml(description)}</small></span>
+            <span class="category-count">${badge}</span>
+          </a>`;
+        }).join("");
+      } catch (error) {
+        root.innerHTML = `<div class="empty-state">Sections are temporarily unavailable. <a href="/search">Search the briefing</a> instead.</div>`;
+        console.error("Could not load section counts", error);
+      }
+    }
+    loadCategories();
+  </script>
+</body>
+</html>

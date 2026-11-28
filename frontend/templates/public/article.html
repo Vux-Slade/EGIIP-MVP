@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="An EGIIP story brief with source context and links to original reporting." />
+  <title>Story brief — EGIIP</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="/static/css/egiip.css" rel="stylesheet" />
+</head>
+<body class="briefing-page">
+  <nav class="public-nav">
+    <a href="/" class="brand"><div class="egiip-logo-mark">EG</div><div class="brand-copy">EGIIP<small>Eswatini · Global perspective</small></div></a>
+    <div class="nav-links">
+      <a href="/">Briefing</a>
+      <a href="/search">Explore</a>
+      <a href="/categories">Sections</a>
+      <a href="/entities">Entities</a>
+      <a href="/about">About</a>
+    </div>
+  </nav>
+
+  <main class="briefing-wrap briefing-article" id="article-root">
+    <div class="loading-state"><div class="spinner"></div>Preparing the story brief…</div>
+  </main>
+
+  <footer class="briefing-footer">
+    Summary and metadata only · Read the original publisher for full reporting.
+  </footer>
+
+  <script src="/static/js/api.js"></script>
+  <script>
+    const id = location.pathname.split("/").pop();
+    async function loadStory() {
+      const root = document.getElementById("article-root");
+      try {
+        const [article, relatedResult] = await Promise.all([
+          api(`/articles/${id}`),
+          api(`/articles/${id}/related?top_k=4`).catch(() => ({ items: [] })),
+        ]);
+        const entities = await api(`/articles/${id}/entities`).catch(() => []);
+        document.title = `${article.title} — EGIIP`;
+
+        const category = (article.categories || [])[0];
+        const kickerHtml = category
+          ? `<a href="/search?category=${encodeURIComponent(category)}">${escapeHtml(category)}</a>`
+          : "<span>Eswatini briefing</span>";
+
+        // Build a complete, comprehensive brief incorporating summary and key details naturally
+        function cleanBriefText(text) {
+          if (!text) return "";
+          let cleaned = text.trim();
+          // Remove RSS artifacts if any slipped through
+          cleaned = cleaned.replace(/\[\s*\.\.\.\s*\]|\.{3,}/g, "").trim();
+          // Strip dangling trailing words/prepositions
+          cleaned = cleaned.replace(/\s+(?:to|the|a|an|in|of|for|with|by|that|at|and|or|from|as|is|on|into|onto|about|over|after|before|between|under|but|so)\s*$/i, "");
+          // Clean trailing punctuation like commas, colons
+          cleaned = cleaned.replace(/[,;:\-–\s]+$/, "");
+          // Ensure ending punctuation
+          if (cleaned && !/[.!?]["'”’]?$/.test(cleaned)) {
+            cleaned += ".";
+          }
+          return cleaned;
+        }
+
+        let briefText = cleanBriefText(article.summary || "");
+        if (!briefText || briefText.length < 120) {
+          if (article.key_points && article.key_points.length) {
+            briefText = cleanBriefText(article.key_points.join(" "));
+          } else if (article.description) {
+            briefText = cleanBriefText(article.description);
+          }
+        }
+        if (!briefText) {
+          briefText = "A news signal from original reporting. Follow to the original publisher below for full context and reporting.";
+        }
+
+        const related = relatedResult.items || [];
+
+        root.innerHTML = `
+          <div class="briefing-masthead">
+            <a href="/" class="btn-back">← Back to briefing</a>
+            <span class="masthead-status">${article.auto_published_at ? "Live Intelligence Wire" : "News Brief"}</span>
+          </div>
+
+          <article>
+            <div class="story-kicker">${kickerHtml}</div>
+            <h1>${escapeHtml(article.title)}</h1>
+
+            <div class="story-meta">
+              <span class="publisher-tag">${escapeHtml(article.source_name || article.publisher_name || "Original source")}</span>
+              ${article.discovered_via ? `<span>Found via ${escapeHtml(article.discovered_via)}</span>` : ""}
+              <span>${formatDate(article.published_at || article.discovered_at)}</span>
+              ${relevanceBadge(article.relevance_level)}
+            </div>
+
+            ${storyImage(article, "article-hero-image")}
+
+            <!-- Full Comprehensive Brief -->
+            <section class="article-brief-card" aria-label="Story brief">
+              <span class="section-eyebrow">The Brief</span>
+              <p>${escapeHtml(briefText)}</p>
+            </section>
+
+            <!-- Topics -->
+            ${article.keywords && article.keywords.length ? `
+              <section class="briefing-section">
+                <div class="section-heading"><h2>Topics</h2></div>
+                <div class="trending-strip">
+                  ${article.keywords.slice(0, 10).map(word => `<a class="trend-chip" href="/search?q=${encodeURIComponent(word)}">${escapeHtml(word)}</a>`).join("")}
+                </div>
+              </section>
+            ` : ""}
+
+            <!-- People, Places & Organisations -->
+            ${entities.length ? `
+              <section class="briefing-section">
+                <div class="section-heading"><h2>Entities Mentioned</h2></div>
+                <div class="trending-strip">
+                  ${entities.slice(0, 12).map(item => `<a class="trend-chip" href="/entities/${item.entity.id}">${escapeHtml(item.entity.name)} <span>${escapeHtml(item.entity.type)}</span></a>`).join("")}
+                </div>
+              </section>
+            ` : ""}
+
+            <!-- Direct link to publisher -->
+            <section class="briefing-section">
+              <div class="section-heading"><h2>Full Coverage</h2></div>
+              <p class="article-info">EGIIP provides an executive brief linking directly to the original publisher for the complete story and media.</p>
+              <a class="original-link" href="${escapeHtml(article.url)}" target="_blank" rel="noopener noreferrer">
+                Read full story at ${escapeHtml(article.source_name || article.publisher_name || "the publisher")} ↗
+              </a>
+            </section>
+
+            <!-- Related stories -->
+            ${related.length ? `
+              <section class="briefing-section">
+                <div class="section-heading"><h2>Related Coverage</h2><span class="article-info">More context</span></div>
+                <div class="related-grid">
+                  ${related.map(item => `
+                    <article class="related-story">
+                      <span class="section-eyebrow">${Math.round(item.score * 100)}% related</span>
+                      <h3><a href="/article/${item.id}">${escapeHtml(item.title)}</a></h3>
+                    </article>
+                  `).join("")}
+                </div>
+              </section>
+            ` : ""}
+          </article>
+        `;
+      } catch (error) {
+        root.innerHTML = `<div class="empty-state"><h1>Story unavailable</h1><p>This story may have been unpublished or moved.</p><a href="/">Return to the briefing</a></div>`;
+      }
+    }
+    loadStory();
+  </script>
+</body>
+</html>
